@@ -108,10 +108,10 @@ export function calculateStreak(lastActiveDate: Date): number {
  * Get achievement badge based on points
  */
 export function getAchievementBadge(points: number): string {
-  if (points >= 1000) return '🏆 Gold Champion';
-  if (points >= 500) return '🥈 Silver Star';
-  if (points >= 100) return '🥉 Bronze Beginner';
-  return '⭐ Getting Started';
+  if (points >= 1000) return '🏆 Guldmester';
+  if (points >= 500) return '🥈 Sølvstjerne';
+  if (points >= 100) return '🥉 Bronzenybegynder';
+  return '⭐ Lige startet';
 }
 
 /**

@@ -1,21 +1,13 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { getSelectedChildCookie } from '@/app/actions/child-profile';
 import WelcomeHeader from '@/components/dashboard/WelcomeHeader';
 import QuickStats from '@/components/dashboard/QuickStats';
 import LessonGrid from '@/components/dashboard/LessonGrid';
 import type { Grade } from '@/types';
-
-// Mock data for user progress - would come from database
-const mockUserData = {
-  name: 'Emma',
-  points: 1234,
-  streak: 7,
-  lessonsCompleted: 2,
-  badgesEarned: 3,
-};
 
 interface PageProps {
   params: Promise<{
@@ -26,7 +18,7 @@ interface PageProps {
 /**
  * Grade Dashboard Page (Server Component)
  * Fetches lesson data and renders grade-specific dashboard
- * Currently supports Grade 1 with full design implementation
+ * Shows actual progress for the selected child profile
  */
 export default async function GradePage({ params }: PageProps) {
   const { grade } = await params;
@@ -35,6 +27,14 @@ export default async function GradePage({ params }: PageProps) {
   // Validate grade number
   if (isNaN(gradeNum) || gradeNum < 1 || gradeNum > 5) {
     notFound();
+  }
+
+  // Get selected child profile from cookie
+  const childProfileId = await getSelectedChildCookie();
+  
+  // Redirect to profile selection if no child selected
+  if (!childProfileId) {
+    redirect('/auth/select-profile');
   }
 
   const cookieStore = await cookies();
@@ -60,6 +60,18 @@ export default async function GradePage({ params }: PageProps) {
     }
   );
 
+  // Fetch child profile data
+  const { data: childProfile, error: profileError } = await supabase
+    .from('child_profiles')
+    .select('*')
+    .eq('id', childProfileId)
+    .single();
+
+  if (profileError || !childProfile) {
+    console.error('Error fetching child profile:', profileError);
+    redirect('/auth/select-profile');
+  }
+
   // Fetch lessons from database
   const { data: lessons, error: lessonsError } = await supabase
     .from('lessons')
@@ -74,66 +86,37 @@ export default async function GradePage({ params }: PageProps) {
 
   const dbLessons = lessons || [];
 
-  // For Grade 1, use the new dashboard design
-  if (gradeNum === 1) {
-    // Combine lesson data with mock progress data
-    const lessonsWithProgress = dbLessons.map((lesson) => ({
-      ...lesson,
-      progress: 0, // TODO: Fetch from user_progress table
-      starsEarned: 0, // TODO: Fetch from user_progress table
-      isLocked: false, // TODO: Implement lesson locking logic
-    }));
+  // Fetch user progress for this child and these lessons
+  const lessonIds = dbLessons.map(l => l.id);
+  const { data: progressData, error: progressError } = await supabase
+    .from('user_progress')
+    .select('*')
+    .eq('child_profile_id', childProfileId)
+    .in('lesson_id', lessonIds);
 
-    return (
-      <div className="min-h-screen bg-grade1-bg">
-        {/* Back Navigation */}
-        <div className="bg-white border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-6 md:px-8 py-4">
-            <Link
-              href="/auth/select-profile"
-              className="inline-flex items-center gap-2 text-gray-600 hover:text-grade1-primary transition-colors font-body focus:outline-none focus:ring-4 focus:ring-grade1-primary/30 rounded-lg px-2 py-1"
-            >
-              <ArrowLeft className="w-5 h-5" />
-              <span>Back to Profile Selection</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Main Dashboard Content */}
-        <div className="max-w-7xl mx-auto px-6 md:px-8 py-8">
-          {/* Welcome Header with name, points, and streak */}
-          <WelcomeHeader
-            name={mockUserData.name}
-            points={mockUserData.points}
-            streak={mockUserData.streak}
-            gradeLevel={1}
-          />
-
-          {/* Quick Stats: Lessons completed, points, badges */}
-          <QuickStats
-            lessonsCompleted={mockUserData.lessonsCompleted}
-            totalPoints={mockUserData.points}
-            badgesEarned={mockUserData.badgesEarned}
-          />
-
-          {/* Lesson Grid */}
-          <LessonGrid
-            lessons={lessonsWithProgress}
-            gradeLevel={1}
-          />
-        </div>
-      </div>
-    );
+  if (progressError) {
+    console.error('Error fetching progress:', progressError);
   }
 
-  // For Grade 3, use similar dashboard design if we have database lessons
-  if (gradeNum === 3 && dbLessons.length > 0) {
-    const lessonsWithProgress = dbLessons.map((lesson) => ({
-      ...lesson,
-      progress: 0,
-      starsEarned: 0,
-      isLocked: false,
-    }));
+  const progressMap = new Map(
+    (progressData || []).map(p => [p.lesson_id, p])
+  );
+
+  // Calculate overall stats
+  const completedLessons = progressData?.filter(p => p.status === 'completed').length || 0;
+  const totalStars = progressData?.reduce((sum, p) => sum + (p.stars || 0), 0) || 0;
+
+  // For all grades with database lessons, use the modern dashboard design
+  if (dbLessons.length > 0) {
+    const lessonsWithProgress = dbLessons.map((lesson) => {
+      const progress = progressMap.get(lesson.id);
+      return {
+        ...lesson,
+        progress: progress?.score || 0,
+        starsEarned: progress?.stars || 0,
+        isLocked: false, // TODO: Implement proper lock logic based on prerequisites
+      };
+    });
 
     return (
       <div className="min-h-screen bg-grade1-bg">
@@ -153,21 +136,21 @@ export default async function GradePage({ params }: PageProps) {
         {/* Main Dashboard Content */}
         <div className="max-w-7xl mx-auto px-6 md:px-8 py-8">
           <WelcomeHeader
-            name={mockUserData.name}
-            points={mockUserData.points}
-            streak={mockUserData.streak}
-            gradeLevel={3}
+            name={childProfile.display_name}
+            points={childProfile.points || 0}
+            streak={childProfile.streak_days || 0}
+            gradeLevel={gradeNum}
           />
 
           <QuickStats
-            lessonsCompleted={mockUserData.lessonsCompleted}
-            totalPoints={mockUserData.points}
-            badgesEarned={mockUserData.badgesEarned}
+            lessonsCompleted={completedLessons}
+            totalPoints={childProfile.points || 0}
+            badgesEarned={totalStars}
           />
 
           <LessonGrid
             lessons={lessonsWithProgress}
-            gradeLevel={3}
+            gradeLevel={gradeNum}
           />
         </div>
       </div>
@@ -235,19 +218,19 @@ export default async function GradePage({ params }: PageProps) {
                 {data.title}
               </h1>
               <p className="text-xl text-gray-600">
-                Choose a lesson to begin your adventure!
+                Vælg en lektion for at begynde dit eventyr!
               </p>
             </div>
             
             {/* Progress Summary */}
             <div className="hidden md:flex gap-6">
               <div className="text-center">
-                <div className="text-3xl font-bold text-brand-blue">0</div>
-                <div className="text-sm text-gray-600">Lessons Done</div>
+                <div className="text-3xl font-bold text-brand-blue">{completedLessons}</div>
+                <div className="text-sm text-gray-600">Lektioner gennemført</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-warning">0</div>
-                <div className="text-sm text-gray-600">Stars Earned</div>
+                <div className="text-3xl font-bold text-warning">{totalStars}</div>
+                <div className="text-sm text-gray-600">Stjerner tjent</div>
               </div>
             </div>
           </div>
@@ -269,10 +252,10 @@ export default async function GradePage({ params }: PageProps) {
         <div className="mt-12 text-center">
           <div className="bg-white rounded-2xl shadow-card p-8 max-w-2xl mx-auto">
             <h2 className="font-display text-2xl font-bold mb-3 text-gray-900">
-              More Lessons Coming Soon! 🚀
+              Flere lektioner på vej! 🚀
             </h2>
             <p className="text-gray-600">
-              We're adding new lessons every week. Complete the available lessons to unlock more!
+              Vi tilføjer nye lektioner hver uge. Gennemfør de tilgængelige lektioner for at låse flere op!
             </p>
           </div>
         </div>
@@ -297,7 +280,7 @@ function SimpleLessonCard({ grade, lesson, color }: any) {
             {lesson.title}
           </h3>
           <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">Lesson {lesson.id}</span>
+            <span className="text-sm text-gray-600">Lektion {lesson.id}</span>
           </div>
         </div>
         
@@ -315,14 +298,14 @@ function SimpleLessonCard({ grade, lesson, color }: any) {
         <div className="text-center py-4">
           <div className="text-4xl mb-2">🔒</div>
           <p className="text-sm text-gray-600">
-            Complete previous lessons to unlock
+            Gennemfør tidligere lektioner for at låse op
           </p>
         </div>
       ) : (
         <div>
           <div className="mb-4">
             <div className="flex justify-between text-sm mb-1">
-              <span className="text-gray-600">Progress</span>
+              <span className="text-gray-600">Fremskridt</span>
               <span className="font-semibold text-brand-blue">0%</span>
             </div>
             <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
@@ -334,7 +317,7 @@ function SimpleLessonCard({ grade, lesson, color }: any) {
             href={`/lesson/${lesson.id}`}
             className="block w-full text-center py-3 px-6 bg-brand-blue text-white rounded-xl font-semibold hover:bg-blue-600 transition-colors"
           >
-            Start Lesson
+            Start lektion
           </Link>
         </div>
       )}

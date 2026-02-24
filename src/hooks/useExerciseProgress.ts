@@ -40,8 +40,17 @@ export function useExerciseProgress() {
     try {
       const childProfileId = getSelectedChildId();
       if (!childProfileId) {
+        console.error('[saveProgress] No child profile selected');
         throw new Error('No child profile selected');
       }
+
+      console.log('[saveProgress] Saving progress:', {
+        child_profile_id: childProfileId,
+        lesson_id: lessonId,
+        score,
+        stars,
+        status,
+      });
 
       const response = await fetch('/api/user-progress', {
         method: 'POST',
@@ -59,10 +68,12 @@ export function useExerciseProgress() {
 
       if (!response.ok) {
         const errorData = await response.json();
+        console.error('[saveProgress] API error:', errorData);
         throw new Error(errorData.error || 'Failed to save progress');
       }
 
       const data = await response.json();
+      console.log('[saveProgress] Success:', data);
       return data;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';

@@ -30,7 +30,7 @@ export function ProgressBar({
     <div className={cn('w-full', className)}>
       {showLabel && (
         <div className="flex justify-between text-sm mb-1">
-          <span className="text-gray-600">Progress</span>
+          <span className="text-gray-600">Fremskridt</span>
           <span className="font-semibold text-brand-blue">{Math.round(percentage)}%</span>
         </div>
       )}

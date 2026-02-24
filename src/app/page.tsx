@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Rocket, Star, BookOpen, Award } from 'lucide-react';
+import { Rocket } from 'lucide-react';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { AuthHeader } from '@/components/ui/AuthHeader';
@@ -104,39 +104,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <h2 className="font-display text-4xl font-bold text-center mb-4 text-gray-900">
-          Derfor elsker børn Mattelektioner
-        </h2>
-        <p className="text-center text-gray-600 mb-12 text-lg">
-          Matematik der gør læring sjovt!
-        </p>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <FeatureCard
-            icon={<Star className="w-12 h-12 text-grade1-primary" />}
-            title="Sjovt & Engagerende"
-            description="Farverige, interaktive øvelser der får læring til at føles som leg!"
-          />
-          <FeatureCard
-            icon={<BookOpen className="w-12 h-12 text-grade2-primary" />}
-            title="Klassespecifikt"
-            description="Lektioner tilpasset perfekt til hver klasse fra 1. til 5. klasse."
-          />
-          <FeatureCard
-            icon={<Award className="w-12 h-12 text-grade3-primary" />}
-            title="Optjen Belønninger"
-            description="Saml point, stjerner og badges mens du mestrer nye færdigheder!"
-          />
-          <FeatureCard
-            icon={<Rocket className="w-12 h-12 text-grade4-primary" />}
-            title="Følg Fremskridt"
-            description="Se dine evner vokse med vores letlæselige dashboard."
-          />
-        </div>
-      </section>
-
       {/* Grade Selection Preview */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white to-gray-100">
         <div className="max-w-7xl mx-auto">
@@ -186,16 +153,6 @@ export default async function HomePage() {
         </div>
       </footer>
     </main>
-  );
-}
-
-function FeatureCard({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
-  return (
-    <div className="bg-white p-6 rounded-2xl shadow-card hover:shadow-float transition-shadow">
-      <div className="mb-4">{icon}</div>
-      <h3 className="font-display text-xl font-semibold mb-2 text-gray-900">{title}</h3>
-      <p className="text-gray-600">{description}</p>
-    </div>
   );
 }
 

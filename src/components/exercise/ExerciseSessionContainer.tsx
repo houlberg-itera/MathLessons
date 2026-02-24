@@ -7,7 +7,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
 import { useExerciseSession } from '@/contexts/ExerciseContext';
@@ -23,6 +23,15 @@ import { FillInBlankExercise } from './types/FillInBlankExercise';
 import { NumberInputExercise } from './types/NumberInputExercise';
 import { DragAndDropExercise } from './types/DragAndDropExercise';
 import { VisualExercise } from './types/VisualExercise';
+// New visual components
+import { VisualMathQuestion } from './types/visual/VisualMathQuestion';
+import { EmojiMathQuestion } from './types/visual/EmojiMathQuestion';
+import { VisualArrayQuestion } from './types/visual/VisualArrayQuestion';
+import { FractionVisualQuestion } from './types/visual/FractionVisualQuestion';
+import { ClockQuestion } from './types/visual/ClockQuestion';
+import { NumberLineQuestion } from './types/visual/NumberLineQuestion';
+import { GeometryShapeQuestion } from './types/visual/GeometryShapeQuestion';
+import { ColumnArithmetic } from './types/visual/ColumnArithmetic';
 import type {
   MultipleChoiceQuestion,
   FillBlankQuestion,
@@ -69,16 +78,33 @@ export function ExerciseSessionContainer() {
   const [showExitModal, setShowExitModal] = useState(false);
   const [localAnswer, setLocalAnswer] = useState<any>(null);
   const [progressSaved, setProgressSaved] = useState(false);
+  const savingInProgress = useRef(false);
 
   // Reset localAnswer when exercise changes
   useEffect(() => {
     setLocalAnswer(null);
   }, [state.currentExerciseIndex]);
 
+  // Reset localAnswer when retrying (status becomes awaiting_answer)
+  useEffect(() => {
+    if (state.status === 'awaiting_answer') {
+      setLocalAnswer(null);
+    }
+  }, [state.status]);
+
   // Save progress when session is completed
   useEffect(() => {
-    if (state.status === 'completed' && !progressSaved) {
+    if (state.status === 'completed' && !progressSaved && !savingInProgress.current) {
       const saveData = async () => {
+        // Prevent duplicate saves with ref
+        if (savingInProgress.current) {
+          console.log('[ExerciseSession] Save already in progress, skipping');
+          return;
+        }
+        
+        savingInProgress.current = true;
+        console.log('[ExerciseSession] Starting progress save...');
+        
         try {
           // Save user progress
           await saveProgress({
@@ -93,16 +119,18 @@ export function ExerciseSessionContainer() {
             attempts: state.answers,
           });
 
+          console.log('[ExerciseSession] Progress saved successfully');
           setProgressSaved(true);
         } catch (error) {
-          console.error('Failed to save progress:', error);
+          console.error('[ExerciseSession] Failed to save progress:', error);
           // Still allow user to continue even if save fails
+          savingInProgress.current = false; // Allow retry
         }
       };
 
       saveData();
     }
-  }, [state.status, state.lesson.id, state.answers, score, stars, saveProgress, saveAttempts, progressSaved]);
+  }, [state.status, progressSaved]);
 
   // Handle exit
   const handleExitClick = () => {
@@ -259,15 +287,150 @@ export function ExerciseSessionContainer() {
 
       case 'visual': {
         const vQuestion = questionData as VisualQuestion;
-        return (
-          <VisualExercise
-            interactionType={vQuestion.interactionType}
-            metadata={vQuestion.metadata}
-            value={localAnswer}
-            onChange={setLocalAnswer}
-            disabled={disabled}
-          />
-        );
+        const metadata = vQuestion.metadata as any || {}; // Type assertion for flexible metadata access
+        const interactionType = vQuestion.interactionType;
+
+        // Route to specific visual component based on interaction type
+        switch (interactionType) {
+          case 'visual_math_notation':
+          case 'visual-math': {
+            return (
+              <VisualMathQuestion
+                operand1={metadata.operand1 || 0}
+                operand2={metadata.operand2 || 0}
+                operation={metadata.operation || '+'}
+                options={metadata.options || []}
+                selectedValue={localAnswer}
+                onSelect={setLocalAnswer}
+                disabled={disabled}
+              />
+            );
+          }
+
+          case 'emoji_math':
+          case 'emoji-math': {
+            const groups = metadata.groups || [];
+            return (
+              <EmojiMathQuestion
+                emoji={metadata.emoji || '🍎'}
+                operation={metadata.operation || '+'}
+                leftCount={metadata.leftCount || groups[0] || 0}
+                rightCount={metadata.rightCount || groups[1] || 0}
+                options={metadata.options || []}
+                selectedValue={localAnswer}
+                onSelect={setLocalAnswer}
+                disabled={disabled}
+              />
+            );
+          }
+
+          case 'visual_array':
+          case 'visual-array': {
+            return (
+              <VisualArrayQuestion
+                rows={metadata.rows || 1}
+                cols={metadata.cols || metadata.columns || 1}
+                emoji={metadata.emoji || (metadata.itemType === 'emoji' ? '🟦' : '🟦')}
+                showMultiplication={metadata.showMultiplication !== false}
+                options={metadata.options || []}
+                value={localAnswer}
+                onChange={setLocalAnswer}
+                disabled={disabled}
+              />
+            );
+          }
+
+          case 'fraction_visual':
+          case 'fraction-visual': {
+            return (
+              <FractionVisualQuestion
+                fractionType={metadata.fractionType || metadata.visualType || 'pizza'}
+                numerator={metadata.numerator || 1}
+                denominator={metadata.denominator || metadata.totalParts || 2}
+                shaded={metadata.shaded || metadata.shadedParts || 1}
+                options={metadata.options || []}
+                value={localAnswer}
+                onChange={setLocalAnswer}
+                disabled={disabled}
+              />
+            );
+          }
+
+          case 'clock_time':
+          case 'clock': {
+            return (
+              <ClockQuestion
+                hour={metadata.hour || 12}
+                minute={metadata.minute || 0}
+                options={metadata.options || []}
+                value={localAnswer}
+                onChange={setLocalAnswer}
+                disabled={disabled}
+                clockSize={metadata.clockSize}
+                showMinuteMarks={metadata.showMinuteMarks}
+              />
+            );
+          }
+
+          case 'number_line': {
+            // Enhanced number line with jumps
+            const showOp = metadata.showOperation || {};
+            return (
+              <NumberLineQuestion
+                start={metadata.start || showOp.start || 0}
+                jump={metadata.jump || showOp.jump || 1}
+                operation={metadata.operation || showOp.type || '+'}
+                range={[metadata.min || 0, metadata.max || 10]}
+                options={metadata.options || []}
+                value={localAnswer}
+                onChange={setLocalAnswer}
+                disabled={disabled}
+              />
+            );
+          }
+
+          case 'geometry_shape': {
+            return (
+              <GeometryShapeQuestion
+                shape={metadata.shape || 'rectangle'}
+                width={metadata.width || metadata.operand1 || 5}
+                height={metadata.height || metadata.operand2 || 5}
+                calculationType={metadata.calculationType || 'area'}
+                options={metadata.options || []}
+                selectedValue={localAnswer}
+                onSelect={setLocalAnswer}
+                disabled={disabled}
+              />
+            );
+          }
+
+          case 'column_arithmetic': {
+            return (
+              <ColumnArithmetic
+                number1={metadata.number1 || metadata.operand1 || 0}
+                number2={metadata.number2 || metadata.operand2 || 0}
+                operation={metadata.operation || '+'}
+                options={metadata.options || []}
+                selectedValue={localAnswer}
+                onSelect={setLocalAnswer}
+                disabled={disabled}
+                interactive={true}
+              />
+            );
+          }
+
+          // Legacy fallback for old visual exercises
+          default:
+            return (
+              <VisualExercise
+                interactionType={vQuestion.interactionType}
+                metadata={vQuestion.metadata}
+                value={localAnswer}
+                onChange={setLocalAnswer}
+                disabled={disabled}
+              />
+            );
+        }
       }
 
       default:

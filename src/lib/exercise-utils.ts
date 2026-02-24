@@ -100,20 +100,24 @@ export function validateNumberInput(
 
 /**
  * Validate a visual answer
- * Uses correctAnswer from database (format: {data: any, interactionType: string})
+ * Uses correctAnswer from database (format: {value: any})
  */
 export function validateVisual(
   question: VisualQuestion,
   answer: VisualAnswer,
-  correctAnswer: { data: any; interactionType: string }
+  correctAnswer: { value: any } | { data: any }
 ): boolean {
-  // For number_line and similar simple interactions, compare the data values
-  if (question.interactionType === 'number_line') {
-    return answer.data === correctAnswer.data;
+  // Handle both {value: X} and {data: X} formats from database
+  const expectedValue = 'value' in correctAnswer ? correctAnswer.value : correctAnswer.data;
+  const actualValue = answer.data;
+  
+  // For simple values (numbers, strings), do direct comparison
+  if (typeof expectedValue === 'number' || typeof expectedValue === 'string') {
+    return actualValue === expectedValue;
   }
   
-  // For other interaction types, do JSON comparison
-  return JSON.stringify(correctAnswer.data) === JSON.stringify(answer.data);
+  // For complex objects, do JSON comparison
+  return JSON.stringify(expectedValue) === JSON.stringify(actualValue);
 }
 
 /**

@@ -87,17 +87,17 @@ DECLARE
   item_emoji TEXT;
 BEGIN
   -- Determine emoji based on topic
-  item_emoji := CASE topic
-    WHEN 'counting' THEN 
+  item_emoji := CASE 
+    WHEN topic = 'counting' THEN 
       -- Rotate through different emojis for variety
       (ARRAY['🍎', '⭐', '💙', '🐶', '🍪', '🎈'])[1 + (numbers[1] % 6)]
-    WHEN 'addition', 'subtraction' THEN
+    WHEN topic IN ('addition', 'subtraction') THEN
       (ARRAY['🍎', '🍊', '🍋', '🍌', '🍉'])[1 + ((numbers[1] + COALESCE(numbers[2], 0)) % 5)]
-    WHEN 'multiplication' THEN '👥'
-    WHEN 'division' THEN '🍕'
-    WHEN 'fractions' THEN '🍰'
-    WHEN 'shapes' THEN '🔷'
-    WHEN 'time' THEN '🕐'
+    WHEN topic = 'multiplication' THEN '👥'
+    WHEN topic = 'division' THEN '🍕'
+    WHEN topic = 'fractions' THEN '🍰'
+    WHEN topic = 'shapes' THEN '🔷'
+    WHEN topic = 'time' THEN '🕐'
     ELSE '●'
   END;
 

@@ -20,50 +20,50 @@ const gradeOptions: GradeOption[] = [
   {
     grade: 1,
     age: '6-7',
-    title: 'Grade 1',
-    subtitle: 'Playful Beginnings',
-    description: 'Start your math journey with fun counting and simple addition!',
-    topics: ['Counting to 100', 'Addition (0-20)', 'Subtraction (0-20)', 'Basic Shapes'],
+    title: '1. klasse',
+    subtitle: 'Legende begyndelser',
+    description: 'Start din matematikrejse med sjov tælling og simpel addition!',
+    topics: ['Tælling til 100', 'Addition (0-20)', 'Subtraktion (0-20)', 'Grundlæggende former'],
     lessonCount: 24,
     completionPercentage: 0,
   },
   {
     grade: 2,
     age: '7-8',
-    title: 'Grade 2',
-    subtitle: 'Growing Skills',
-    description: 'Build confidence with bigger numbers and exciting new concepts!',
-    topics: ['Addition (0-100)', 'Subtraction (0-100)', 'Place Value', 'Time & Money'],
+    title: '2. klasse',
+    subtitle: 'Voksende færdigheder',
+    description: 'Byg selvtillid med større tal og spændende nye koncepter!',
+    topics: ['Addition (0-100)', 'Subtraktion (0-100)', 'Cifre og pladsværdi', 'Tid & penge'],
     lessonCount: 28,
     completionPercentage: 0,
   },
   {
     grade: 3,
     age: '8-9',
-    title: 'Grade 3',
-    subtitle: 'Bold Explorer',
-    description: 'Discover the world of multiplication and fractions!',
-    topics: ['Multiplication', 'Division', 'Fractions', 'Measurement'],
+    title: '3. klasse',
+    subtitle: 'Modig opdagelsesrejsende',
+    description: 'Opdag verdenen af multiplikation og brøker!',
+    topics: ['Multiplikation', 'Division', 'Brøker', 'Måling'],
     lessonCount: 32,
     completionPercentage: 0,
   },
   {
     grade: 4,
     age: '9-10',
-    title: 'Grade 4',
-    subtitle: 'Smart Navigator',
-    description: 'Master complex problems and unlock new math superpowers!',
-    topics: ['Multi-digit Operations', 'Decimals', 'Geometry', 'Data & Graphs'],
+    title: '4. klasse',
+    subtitle: 'Smart navigatør',
+    description: 'Mestr komplekse problemer og lås nye matematiske superkræfter op!',
+    topics: ['Flercifrede beregninger', 'Decimaler', 'Geometri', 'Data & grafer'],
     lessonCount: 36,
     completionPercentage: 0,
   },
   {
     grade: 5,
     age: '10-11',
-    title: 'Grade 5',
-    subtitle: 'Galaxy Champion',
-    description: 'Reach for the stars with advanced math challenges!',
-    topics: ['Advanced Fractions', 'Volume', 'Coordinate Plane', 'Expressions'],
+    title: '5. klasse',
+    subtitle: 'Galaksemester',
+    description: 'Nå stjernerne med avancerede matematikudfordringer!',
+    topics: ['Avancerede brøker', 'Rumfang', 'Koordinatsystem', 'Udtryk'],
     lessonCount: 40,
     completionPercentage: 0,
   },
@@ -144,10 +144,10 @@ export default function GradeSelector() {
             backgroundClip: 'text',
           }}
         >
-          Choose Your Grade
+          Vælg dit klassetrin
         </h1>
         <p className="font-body text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto">
-          Select your grade level and start an amazing math adventure! 🎉
+          Vælg dit klassetrin og start et fantastisk matematikeventyr! 🎉
         </p>
       </div>
 
@@ -173,25 +173,23 @@ export default function GradeSelector() {
             </div>
             <div>
               <h3 className="font-display text-2xl font-bold text-gray-900 mb-2">
-                Not sure which grade to choose?
+                Er du ikke sikker på, hvilket klassetrin du skal vælge?
               </h3>
               <p className="font-body text-lg text-gray-600 mb-4">
-                No worries! You can explore any grade level and switch anytime. Our adaptive
-                learning system will help you learn at your own pace, whether you want to review
-                basics or challenge yourself with advanced topics.
+                Ingen bekymringer! Du kan udforske alle klassetrin og skifte når som helst. Vores adaptive læringssystem vil hjælpe dig med at lære i dit eget tempo, uanset om du vil gentage grundlæggende emner eller udfordre dig selv med avancerede emner.
               </p>
               <div className="flex flex-wrap gap-3">
                 <div className="flex items-center gap-2 text-success">
                   <CheckCircle2 className="w-5 h-5" />
-                  <span className="font-medium">Switch anytime</span>
+                  <span className="font-medium">Skift når som helst</span>
                 </div>
                 <div className="flex items-center gap-2 text-success">
                   <CheckCircle2 className="w-5 h-5" />
-                  <span className="font-medium">Track your progress</span>
+                  <span className="font-medium">Følg dine fremskridt</span>
                 </div>
                 <div className="flex items-center gap-2 text-success">
                   <CheckCircle2 className="w-5 h-5" />
-                  <span className="font-medium">Learn at your pace</span>
+                  <span className="font-medium">Lær i dit eget tempo</span>
                 </div>
               </div>
             </div>
@@ -228,7 +226,7 @@ function GradeCard({
         href={isLocked ? '#' : `/grade/${gradeOption.grade}`}
         className={`block h-full ${isLocked ? 'pointer-events-none' : ''}`}
         aria-disabled={isLocked}
-        aria-label={`Start ${gradeOption.title} - Ages ${gradeOption.age}`}
+        aria-label={`Start ${gradeOption.title} - Alder ${gradeOption.age}`}
       >
         <div
           className={`
@@ -245,7 +243,7 @@ function GradeCard({
               <div className="text-center">
                 <Lock className="w-16 h-16 text-gray-400 mx-auto mb-3" />
                 <p className="font-display text-lg font-semibold text-gray-600">
-                  Complete Grade {gradeOption.grade - 1} to unlock
+                  Gennemfør {gradeOption.grade - 1}. klasse for at låse op
                 </p>
               </div>
             </div>
@@ -276,10 +274,10 @@ function GradeCard({
             </h3>
             <div className="flex items-center justify-center gap-2 mb-2">
               <span className="inline-block px-3 py-1 rounded-full bg-white/80 text-sm font-semibold text-gray-700 border-2 border-gray-200">
-                Ages {gradeOption.age}
+                Alder {gradeOption.age}
               </span>
               <span className={`inline-block px-3 py-1 rounded-full bg-white/80 text-sm font-semibold ${styles.primaryColor} border-2 ${styles.borderColor}`}>
-                {gradeOption.lessonCount} Lessons
+                {gradeOption.lessonCount} lektioner
               </span>
             </div>
             <p className={`${styles.primaryColor} font-display text-lg font-semibold`}>
@@ -344,12 +342,12 @@ function GradeCard({
               {hasProgress ? (
                 <>
                   <Trophy className="w-5 h-5" />
-                  Continue Learning
+                  Fortsæt læring
                 </>
               ) : (
                 <>
                   <Star className="w-5 h-5" />
-                  Start Adventure
+                  Start eventyr
                 </>
               )}
             </button>

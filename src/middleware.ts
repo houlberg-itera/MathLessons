@@ -44,7 +44,7 @@ export async function middleware(request: NextRequest) {
   const isPublicAuthPage = publicAuthPages.some((page) => pathname === page);
   
   // Protected routes that require parent authentication
-  const protectedRoutes = ['/grade', '/grade-select', '/profile', '/parent', '/auth/select-profile', '/auth/create-profile'];
+  const protectedRoutes = ['/grade', '/grade-select', '/lesson', '/profile', '/parent', '/auth/select-profile', '/auth/create-profile'];
   const isProtectedRoute = protectedRoutes.some((route) =>
     pathname.startsWith(route)
   );

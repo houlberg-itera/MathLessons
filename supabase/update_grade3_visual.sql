@@ -792,7 +792,7 @@ BEGIN
   RAISE NOTICE '============================================================';
   RAISE NOTICE 'Total Grade 3 exercises: %', v_updated_count;
   RAISE NOTICE 'Exercises in visual mode: %', v_visual_count;
-  RAISE NOTICE 'Conversion rate: %% ', ROUND((v_visual_count::NUMERIC / v_updated_count::NUMERIC) * 100);
+  RAISE NOTICE 'Conversion rate: %%%', ROUND((v_visual_count::NUMERIC / v_updated_count::NUMERIC) * 100);
   RAISE NOTICE '';
   RAISE NOTICE 'Key changes:';
   RAISE NOTICE '  - Questions converted to mathematical notation with emojis';

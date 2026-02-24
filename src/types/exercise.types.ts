@@ -187,9 +187,77 @@ export type VisualInteractionType =
   | 'number_line'
   | 'shape_select'
   | 'clock'
+  | 'clock_time'
   | 'fraction_bar'
+  | 'fraction_visual'
+  | 'fraction-visual'
   | 'base_ten_blocks'
-  | 'pattern_complete';
+  | 'pattern_complete'
+  | 'visual_math_notation'
+  | 'visual-math'
+  | 'emoji_math'
+  | 'emoji-math'
+  | 'visual_array'
+  | 'visual-array';
+
+/**
+ * Visual Math Notation question metadata
+ * Displays math operations using large symbols instead of text
+ * Perfect for non-readers learning basic arithmetic
+ * 
+ * @example
+ * const metadata: VisualMathNotationMetadata = {
+ *   operand1: 10,
+ *   operand2: 2,
+ *   operation: '÷',
+ *   options: [3, 4, 5, 6]
+ * }
+ */
+export interface VisualMathNotationMetadata {
+  /** First number in operation */
+  operand1: number;
+  /** Second number in operation */
+  operand2: number;
+  /** Math operation symbol */
+  operation: '+' | '-' | '×' | '÷';
+  /** Answer options for multiple choice */
+  options: number[];
+  /** Symbol color (default: Nordic coral) */
+  symbolColor?: string;
+  /** Number color (default: Nordic blue) */
+  numberColor?: string;
+}
+
+/**
+ * Emoji Math question metadata
+ * Uses emojis for visual counting and arithmetic
+ * Shows operations like "🍎🍎🍎 + 🍎🍎 = ?"
+ * 
+ * @example
+ * const metadata: EmojiMathMetadata = {
+ *   emoji: '🍎',
+ *   leftCount: 3,
+ *   rightCount: 2,
+ *   operation: '+',
+ *   options: [4, 5, 6, 7]
+ * }
+ */
+export interface EmojiMathMetadata {
+  /** Emoji to use for counting */
+  emoji: string;
+  /** Count in left group */
+  leftCount: number;
+  /** Count in right group */
+  rightCount: number;
+  /** Math operation (+ or -) */
+  operation: '+' | '-';
+  /** Answer options for multiple choice */
+  options: number[];
+  /** Group emojis by this count (default 5) */
+  groupBy?: number;
+  /** Enable animations (default true) */
+  animate?: boolean;
+}
 
 // ============================================================================
 // ANSWER DATA TYPES (for correct_answer and answer_given fields)

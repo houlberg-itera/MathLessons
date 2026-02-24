@@ -6,6 +6,7 @@
  * @see https://supabase.com/docs/guides/getting-started/quickstarts/nextjs
  */
 
+import { createBrowserClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 
 // Environment variables validation
@@ -23,6 +24,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 /**
  * Client-side Supabase client for use in React components
+ * Uses SSR-compatible browser client for proper session management
  * 
  * Usage in Client Components:
  * ```tsx
@@ -32,14 +34,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
  * const { data, error } = await supabase.from('lessons').select('*')
  * ```
  */
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-    flowType: 'pkce', // More secure auth flow
-  },
-})
+export const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey)
 
 /**
  * Create a Supabase client for use in Server Components, Server Actions, and Route Handlers

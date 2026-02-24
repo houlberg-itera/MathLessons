@@ -45,6 +45,7 @@ export const metadata: Metadata = {
   description: 'Interaktive matematikøvelser og spil for børn i klasse 1-5 (alder 6-11). Lær matematik gennem engagerende, gamificerede oplevelser.',
   keywords: 'matematik, læring, uddannelse, børn, kids, klasse 1-5, interaktiv, spil',
   authors: [{ name: 'MathLessons Team' }],
+  metadataBase: new URL('http://localhost:3000'),
   openGraph: {
     title: 'MathLessons - Sjov Matematiklæring for Børn',
     description: 'Interaktive matematikøvelser og spil for børn i klasse 1-5',
@@ -63,6 +64,9 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} className={`${inter.variable} ${fredoka.variable} ${quicksand.variable} ${comicNeue.variable} ${nunito.variable}`}>
+      <head>
+        <meta charSet="utf-8" />
+      </head>
       <body className="font-body antialiased bg-gray-50">
         <NextIntlClientProvider messages={messages}>
           {children}

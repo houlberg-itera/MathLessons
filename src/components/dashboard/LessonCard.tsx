@@ -132,9 +132,20 @@ export default function LessonCard({
           {!isLocked ? (
             <button 
               className="w-full py-4 px-6 rounded-2xl bg-grade1Nordic-blue text-white font-medium text-lg hover:bg-grade1Nordic-blue/90 active:scale-95 transition-all duration-200"
-              aria-label={`${progress === 0 ? t('startLesson') : t('continueLesson')} ${lesson.title}`}
+              aria-label={`${
+                progress === 0 
+                  ? t('startLesson') 
+                  : progress === 100 
+                    ? t('repeatLesson')
+                    : t('continueLesson')
+              } ${lesson.title}`}
             >
-              {progress === 0 ? t('startLesson') : t('continueLesson')}
+              {progress === 0 
+                ? t('startLesson') 
+                : progress === 100 
+                  ? t('repeatLesson')
+                  : t('continueLesson')
+              }
             </button>
           ) : (
             <button 

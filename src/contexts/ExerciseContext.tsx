@@ -369,9 +369,9 @@ export function ExerciseSessionProvider({
   
   const maxPossiblePoints = state.exercises.reduce((sum, ex) => sum + ex.points, 0);
   const score = calculateScore(state.totalPointsEarned, maxPossiblePoints);
-  const totalHintsUsed = state.answers.reduce((sum, a) => sum + a.hintsUsed, 0) + state.currentHintsUsed;
+  const totalHintsUsed = state.answers.reduce((sum, a) => sum + (a?.hintsUsed || 0), 0) + state.currentHintsUsed;
   const stars = calculateStars(score, totalHintsUsed);
-  const correctCount = state.answers.filter(a => a.isCorrect).length;
+  const correctCount = state.answers.filter(a => a?.isCorrect).length;
   const totalTime = Math.floor((Date.now() - state.sessionStartTime) / 1000);
 
   const value: ExerciseContextValue = {

@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { getChildProfiles, selectChildProfile } from '@/lib/auth/child-profile';
+import { setSelectedChildCookie } from '@/app/actions/child-profile';
 import { signOut } from '@/app/actions/auth';
 import ProfileCard from '@/components/auth/ProfileCard';
 import type { ChildProfile } from '@/types/auth.types';
@@ -41,8 +42,12 @@ export default function SelectProfilePage() {
       const profile = profiles.find((p) => p.id === profileId);
       if (!profile) return;
 
+      // Select profile in session storage
       const { error: selectError } = await selectChildProfile(profileId);
       if (selectError) throw selectError;
+
+      // Also set in cookie for server components
+      await setSelectedChildCookie(profileId);
 
       // Redirect to grade dashboard
       router.push(`/grade/${profile.grade_level}`);
