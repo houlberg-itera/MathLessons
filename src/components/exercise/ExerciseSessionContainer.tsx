@@ -425,12 +425,13 @@ export function ExerciseSessionContainer() {
           }
 
           case 'measurement_comparison': {
+            const qData = currentExercise.question_data as any;
             return (
               <MeasurementComparison
                 visualData={{
                   measurementType: metadata.measurementType || 'weight',
                   items: metadata.items || [],
-                  question: metadata.question || currentExercise.question_text,
+                  question: metadata.question || qData.question || '',
                 }}
                 interactive={true}
                 selectedValue={localAnswer}
@@ -440,12 +441,13 @@ export function ExerciseSessionContainer() {
           }
 
           case 'simple_data_graph': {
+            const qData = currentExercise.question_data as any;
             return (
               <SimpleDataGraph
                 visualData={{
                   graphType: metadata.graphType || 'bar',
                   title: metadata.title || '',
-                  question: metadata.question || currentExercise.question_text,
+                  question: metadata.question || qData.question || '',
                   categories: metadata.categories || [],
                   yAxisLabel: metadata.yAxisLabel,
                 }}
@@ -457,6 +459,7 @@ export function ExerciseSessionContainer() {
           }
 
           case 'decimal_number_line': {
+            const qData = currentExercise.question_data as any;
             return (
               <DecimalNumberLine
                 visualData={{
@@ -465,7 +468,7 @@ export function ExerciseSessionContainer() {
                   endValue: metadata.endValue || 1,
                   targetValue: metadata.targetValue,
                   operand: metadata.operand,
-                  question: metadata.question || currentExercise.question_text,
+                  question: metadata.question || qData.question || '',
                   decimalPlaces: metadata.decimalPlaces || 1,
                   showTenths: metadata.showTenths,
                   showHundredths: metadata.showHundredths,
@@ -478,13 +481,14 @@ export function ExerciseSessionContainer() {
           }
 
           case 'percentage_visual': {
+            const qData = currentExercise.question_data as any;
             return (
               <PercentageVisual
                 visualData={{
                   visualizationType: metadata.visualizationType || 'circle',
                   percentage: metadata.percentage || 0,
                   fraction: metadata.fraction,
-                  question: metadata.question || currentExercise.question_text,
+                  question: metadata.question || qData.question || '',
                   showBoth: metadata.showBoth,
                 }}
                 interactive={true}
@@ -495,13 +499,14 @@ export function ExerciseSessionContainer() {
           }
 
           case 'data_analysis': {
+            const qData = currentExercise.question_data as any;
             return (
               <DataAnalysis
                 visualData={{
                   analysisType: metadata.analysisType || 'mean',
                   graphType: metadata.graphType || 'bar',
                   title: metadata.title || '',
-                  question: metadata.question || currentExercise.question_text,
+                  question: metadata.question || qData.question || '',
                   data: metadata.data || [],
                   highlightValue: metadata.highlightValue,
                 }}

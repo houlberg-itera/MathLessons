@@ -198,7 +198,14 @@ export type VisualInteractionType =
   | 'emoji_math'
   | 'emoji-math'
   | 'visual_array'
-  | 'visual-array';
+  | 'visual-array'
+  | 'geometry_shape'
+  | 'column_arithmetic'
+  | 'measurement_comparison'
+  | 'simple_data_graph'
+  | 'decimal_number_line'
+  | 'percentage_visual'
+  | 'data_analysis';
 
 /**
  * Visual Math Notation question metadata

@@ -212,7 +212,7 @@ const PercentageVisual: React.FC<PercentageVisualProps> = ({
       {/* Helper Text */}
       <div className="mt-6 p-4 bg-slate-50 rounded-lg space-y-2">
         <div className="text-sm text-slate-600 text-center font-medium">
-          <p className="mb-2">💡 Procent betyder "ud af 100"</p>
+          <p className="mb-2">💡 Procent betyder &ldquo;ud af 100&rdquo;</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
             <div className="bg-white p-3 rounded border border-slate-200">
               <div className="text-lg font-bold text-slate-700">25%</div>
