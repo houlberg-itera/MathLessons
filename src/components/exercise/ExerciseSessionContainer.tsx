@@ -32,6 +32,11 @@ import { ClockQuestion } from './types/visual/ClockQuestion';
 import { NumberLineQuestion } from './types/visual/NumberLineQuestion';
 import { GeometryShapeQuestion } from './types/visual/GeometryShapeQuestion';
 import { ColumnArithmetic } from './types/visual/ColumnArithmetic';
+import MeasurementComparison from './types/visual/MeasurementComparison';
+import SimpleDataGraph from './types/visual/SimpleDataGraph';
+import DecimalNumberLine from './types/visual/DecimalNumberLine';
+import PercentageVisual from './types/visual/PercentageVisual';
+import DataAnalysis from './types/visual/DataAnalysis';
 import type {
   MultipleChoiceQuestion,
   FillBlankQuestion,
@@ -415,6 +420,94 @@ export function ExerciseSessionContainer() {
                 onSelect={setLocalAnswer}
                 disabled={disabled}
                 interactive={true}
+              />
+            );
+          }
+
+          case 'measurement_comparison': {
+            return (
+              <MeasurementComparison
+                visualData={{
+                  measurementType: metadata.measurementType || 'weight',
+                  items: metadata.items || [],
+                  question: metadata.question || currentExercise.question_text,
+                }}
+                interactive={true}
+                selectedValue={localAnswer}
+                onValueChange={setLocalAnswer}
+              />
+            );
+          }
+
+          case 'simple_data_graph': {
+            return (
+              <SimpleDataGraph
+                visualData={{
+                  graphType: metadata.graphType || 'bar',
+                  title: metadata.title || '',
+                  question: metadata.question || currentExercise.question_text,
+                  categories: metadata.categories || [],
+                  yAxisLabel: metadata.yAxisLabel,
+                }}
+                interactive={true}
+                selectedValue={localAnswer}
+                onValueChange={setLocalAnswer}
+              />
+            );
+          }
+
+          case 'decimal_number_line': {
+            return (
+              <DecimalNumberLine
+                visualData={{
+                  operation: metadata.operation || 'identify',
+                  startValue: metadata.startValue || 0,
+                  endValue: metadata.endValue || 1,
+                  targetValue: metadata.targetValue,
+                  operand: metadata.operand,
+                  question: metadata.question || currentExercise.question_text,
+                  decimalPlaces: metadata.decimalPlaces || 1,
+                  showTenths: metadata.showTenths,
+                  showHundredths: metadata.showHundredths,
+                }}
+                interactive={true}
+                selectedValue={localAnswer}
+                onValueChange={setLocalAnswer}
+              />
+            );
+          }
+
+          case 'percentage_visual': {
+            return (
+              <PercentageVisual
+                visualData={{
+                  visualizationType: metadata.visualizationType || 'circle',
+                  percentage: metadata.percentage || 0,
+                  fraction: metadata.fraction,
+                  question: metadata.question || currentExercise.question_text,
+                  showBoth: metadata.showBoth,
+                }}
+                interactive={true}
+                selectedValue={localAnswer}
+                onValueChange={setLocalAnswer}
+              />
+            );
+          }
+
+          case 'data_analysis': {
+            return (
+              <DataAnalysis
+                visualData={{
+                  analysisType: metadata.analysisType || 'mean',
+                  graphType: metadata.graphType || 'bar',
+                  title: metadata.title || '',
+                  question: metadata.question || currentExercise.question_text,
+                  data: metadata.data || [],
+                  highlightValue: metadata.highlightValue,
+                }}
+                interactive={true}
+                selectedValue={localAnswer}
+                onValueChange={setLocalAnswer}
               />
             );
           }
