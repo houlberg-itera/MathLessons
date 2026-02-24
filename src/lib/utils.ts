@@ -9,10 +9,10 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Format a number with commas (e.g., 1000 -> 1,000)
+ * Format a number with locale-specific formatting (Danish)
  */
 export function formatNumber(num: number): string {
-  return num.toLocaleString();
+  return num.toLocaleString('da-DK');
 }
 
 /**

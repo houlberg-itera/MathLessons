@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -26,24 +25,18 @@ export function Modal({ isOpen, onClose, title, children, className }: ModalProp
   }, [isOpen]);
 
   return (
-    <AnimatePresence>
+    <>
       {isOpen && (
         <>
           {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          <div
             onClick={onClose}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 animate-in fade-in"
           />
           
           {/* Modal */}
-          <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+          <div className="fixed inset-0 flex items-center justify-center z-50 p-4 animate-in fade-in zoom-in-95">
+            <div
               className={cn(
                 'bg-white rounded-3xl shadow-float max-w-lg w-full max-h-[90vh] overflow-y-auto',
                 className
@@ -66,10 +59,10 @@ export function Modal({ isOpen, onClose, title, children, className }: ModalProp
               <div className="p-6">
                 {children}
               </div>
-            </motion.div>
+            </div>
           </div>
         </>
       )}
-    </AnimatePresence>
+    </>
   );
 }

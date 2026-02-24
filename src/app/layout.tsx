@@ -1,6 +1,16 @@
 import type { Metadata } from 'next';
-import { Fredoka, Quicksand, Comic_Neue, Nunito } from 'next/font/google';
+import { Fredoka, Quicksand, Comic_Neue, Nunito, Inter } from 'next/font/google';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, getLocale } from 'next-intl/server';
 import './globals.css';
+
+// Inter font for Nordic design (Grade 1+)
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+  weight: ['400', '500', '600'],
+});
 
 const fredoka = Fredoka({
   subsets: ['latin'],
@@ -31,26 +41,32 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: 'MathLessons - Fun Math Learning for Kids',
-  description: 'Interactive math exercises and games for children in grades 1-5 (ages 6-11). Learn math through engaging, gamified experiences.',
-  keywords: 'math, learning, education, children, kids, grades 1-5, interactive, games',
+  title: 'MathLessons - Sjov Matematiklæring for Børn',
+  description: 'Interaktive matematikøvelser og spil for børn i klasse 1-5 (alder 6-11). Lær matematik gennem engagerende, gamificerede oplevelser.',
+  keywords: 'matematik, læring, uddannelse, børn, kids, klasse 1-5, interaktiv, spil',
   authors: [{ name: 'MathLessons Team' }],
   openGraph: {
-    title: 'MathLessons - Fun Math Learning for Kids',
-    description: 'Interactive math exercises and games for children in grades 1-5',
+    title: 'MathLessons - Sjov Matematiklæring for Børn',
+    description: 'Interaktive matematikøvelser og spil for børn i klasse 1-5',
     type: 'website',
+    locale: 'da_DK',
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
   return (
-    <html lang="en" className={`${fredoka.variable} ${quicksand.variable} ${comicNeue.variable} ${nunito.variable}`}>
+    <html lang={locale} className={`${inter.variable} ${fredoka.variable} ${quicksand.variable} ${comicNeue.variable} ${nunito.variable}`}>
       <body className="font-body antialiased bg-gray-50">
-        {children}
+        <NextIntlClientProvider messages={messages}>
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

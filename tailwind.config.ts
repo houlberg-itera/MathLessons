@@ -28,6 +28,19 @@ const config: Config = {
           accent: '#95E1D3',
           bg: '#FFF8F3',
         },
+        // Nordic Grade 1 Design
+        grade1Nordic: {
+          blue: '#8FB9D9',      // Soft Nordic sky/water
+          sand: '#E8DCC4',      // Warm sand/wood tones
+          green: '#A8C5A6',     // Nordic forests and moss
+          coral: '#E6A89C',     // Gentle warmth, sunset glow
+          snow: '#F9F8F6',      // Background, winter snow
+          charcoal: '#4A4A4A',  // Text primary
+          mist: '#D8D8D8',      // Borders, dividers
+          stone: '#989898',     // Secondary text
+          ice: '#D4E8F0',       // Subtle accents
+          birch: '#FDFCFB',     // Card backgrounds
+        },
         grade2: {
           primary: '#A8E6CF',
           secondary: '#FFD93D',
@@ -54,8 +67,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ['var(--font-fredoka)', 'Poppins', 'Segoe UI', 'sans-serif'],
-        body: ['var(--font-quicksand)', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ['var(--font-inter)', 'var(--font-fredoka)', 'Poppins', 'Segoe UI', 'sans-serif'],
+        body: ['var(--font-inter)', 'var(--font-quicksand)', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         math: ['var(--font-comic-neue)', 'Arial Rounded MT Bold', 'Varela Round', 'sans-serif'],
         number: ['var(--font-nunito)', 'Monaco', 'Courier New', 'monospace'],
       },

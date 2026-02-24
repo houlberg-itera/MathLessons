@@ -2,9 +2,18 @@
 
 ## Executive Summary
 
-**MathLessons** is an interactive web application designed to help children in grades 1-5 (ages 6-11) learn mathematics through engaging, gamified exercises and visual learning tools.
+**MathLessons** er en interaktiv webapplikation designet til at hjælpe danske børn i 1.-5. klasse (6-11 år) med at lære matematik gennem engagerende, legende øvelser og visuelle læringsværktøjer.
 
+**Language:** Danish (Dansk)
+**Design Philosophy:** Nordic design tradition - simplicity, functionality, minimalism, and child-centered pedagogy
 **Technology Stack:** Next.js 15+ (App Router), React 19, TypeScript, PostgreSQL/Supabase
+
+### Nordic Design Principles
+- **Simplicity:** Clean, uncluttered interfaces with clear purpose
+- **Functionality:** Every element serves the learning goal
+- **Nature-inspired:** Colors and themes from the Nordic landscape
+- **Equality:** Accessible and inclusive for all learners
+- **Play-based learning:** Rooted in Nordic educational philosophy
 
 ---
 

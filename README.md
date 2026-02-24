@@ -1,11 +1,14 @@
-# 🎓 MathLessons - Interactive Math Learning for Kids
+# 🎓 MathLessons - Interaktiv Matematiklæring for Børn
 
 [![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**MathLessons** is an interactive web application designed to help children in grades 1-5 (ages 6-11) learn mathematics through engaging, gamified exercises and visual learning tools.
+**MathLessons** er en interaktiv webapplikation designet til at hjælpe danske børn i 1.-5. klasse (6-11 år) med at lære matematik gennem engagerende, legende øvelser og visuelle læringsværktøjer.
+
+**Language / Sprog:** Danish (Dansk)
+**Design Philosophy:** Nordic design principles - simplicity, functionality, and child-centered learning
 
 🌐 **Live Demo:** [Coming Soon]  
 📦 **Repository:** [https://github.com/houlberg-itera/MathLessons](https://github.com/houlberg-itera/MathLessons)
