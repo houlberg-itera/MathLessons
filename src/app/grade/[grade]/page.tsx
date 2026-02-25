@@ -137,8 +137,8 @@ export default async function GradePage({ params }: PageProps) {
         <div className="max-w-7xl mx-auto px-6 md:px-8 py-8">
           <WelcomeHeader
             name={childProfile.display_name}
-            points={childProfile.points || 0}
-            streak={childProfile.streak_days || 0}
+            skillsMastered={childProfile.skills_mastered_count || 0}
+            learningDays={childProfile.total_learning_days || 0}
             gradeLevel={gradeNum}
           />
 

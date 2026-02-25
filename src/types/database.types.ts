@@ -48,6 +48,9 @@ export type ExerciseType = 'multiple_choice' | 'fill_blank' | 'drag_drop' | 'num
  *   grade_level: 3,
  *   points: 250,
  *   streak_days: 7,
+ *   total_learning_days: 42,
+ *   last_activity_date: '2026-02-25',
+ *   skills_mastered_count: 12,
  *   last_active_at: '2026-02-20T10:30:00Z',
  *   created_at: '2026-01-15T08:00:00Z',
  *   updated_at: '2026-02-20T10:30:00Z'
@@ -66,8 +69,14 @@ export interface DbProfile {
   grade_level: Grade;
   /** Total accumulated points */
   points: number;
-  /** Consecutive days of practice */
+  /** Consecutive days of practice (DEPRECATED - use total_learning_days) */
   streak_days: number;
+  /** Total unique days with learning activity (replaces streak) */
+  total_learning_days: number;
+  /** Most recent date with learning activity (local date) */
+  last_activity_date: string | null;
+  /** Cached count of mastered skills for QuickStats (Skills Mastery System) */
+  skills_mastered_count: number;
   /** Last activity timestamp */
   last_active_at: string;
   /** Record creation timestamp */
@@ -145,6 +154,9 @@ export interface DbLesson {
  *   time_limit: 60,
  *   hints: ['Tæl på fingrene', 'Start med 2 og tilføj 3'],
  *   order_num: 1,
+ *   explanation_text: 'Fordi du starter med 2 og tæller videre: 3, 4, 5!',
+ *   explanation_visual_url: '/images/explanations/addition-2-3.svg',
+ *   explanation_grade_adaptive: null,
  *   created_at: '2026-01-01T00:00:00Z',
  *   updated_at: '2026-01-01T00:00:00Z'
  * }
@@ -168,10 +180,29 @@ export interface DbExercise {
   hints: string[];
   /** Sequential order within lesson */
   order_num: number;
+  /** Optional Danish explanation of why answer is correct (metacognitive support) */
+  explanation_text: string | null;
+  /** Optional URL to visual aid/diagram for explanation */
+  explanation_visual_url: string | null;
+  /** Age-specific explanations: { grades_1_2, grades_3_4, grades_5_6 } */
+  explanation_grade_adaptive: ExplanationGradeAdaptive | null;
   /** Record creation timestamp */
   created_at: string;
   /** Last update timestamp */
   updated_at: string;
+}
+
+/**
+ * Grade-adaptive explanation structure
+ * Allows different explanation complexity by age group
+ */
+export interface ExplanationGradeAdaptive {
+  /** Simple explanation for grades 1-2 (ages 6-7) */
+  grades_1_2?: string;
+  /** Medium complexity for grades 3-4 (ages 8-9) */
+  grades_3_4?: string;
+  /** Advanced explanation for grades 5-6 (ages 10-11) */
+  grades_5_6?: string;
 }
 
 /**
@@ -255,6 +286,502 @@ export interface DbExerciseAttempt {
   /** When attempt was made */
   created_at: string;
 }
+
+/**
+ * Database table: explanation_views
+ * Track when students view "Hvorfor?" (Why?) explanations
+ * 
+ * @example
+ * const view: DbExplanationView = {
+ *   id: '123e4567-e89b-12d3-a456-426614174000',
+ *   user_id: 'abc12345-e89b-12d3-a456-426614174000',
+ *   exercise_id: 5,
+ *   viewed_at: '2026-02-25T10:30:00Z',
+ *   session_id: 'def67890-e89b-12d3-a456-426614174000',
+ *   time_spent_seconds: 15,
+ *   created_at: '2026-02-25T10:30:00Z'
+ * }
+ */
+export interface DbExplanationView {
+  /** UUID primary key */
+  id: string;
+  /** Foreign key to auth.users */
+  user_id: string;
+  /** Foreign key to exercises table */
+  exercise_id: number;
+  /** When explanation was viewed */
+  viewed_at: string;
+  /** UUID grouping views by lesson session */
+  session_id: string;
+  /** Optional: duration spent reading explanation in seconds */
+  time_spent_seconds: number | null;
+  /** Record creation timestamp */
+  created_at: string;
+}
+
+/**
+ * Database table: learning_activity_days
+ * Track unique dates when user had learning activity
+ * Part of Learning Days system (Issue #35)
+ * 
+ * @example
+ * const activity: DbLearningActivityDay = {
+ *   id: '123e4567-e89b-12d3-a456-426614174000',
+ *   user_id: 'abc12345-e89b-12d3-a456-426614174000',
+ *   activity_date: '2026-02-25',
+ *   exercises_completed: 5,
+ *   lessons_completed: 1,
+ *   stars_earned: 2,
+ *   created_at: '2026-02-25T14:30:00Z',
+ *   updated_at: '2026-02-25T16:45:00Z'
+ * }
+ */
+export interface DbLearningActivityDay {
+  /** UUID primary key */
+  id: string;
+  /** Foreign key to auth.users */
+  user_id: string;
+  /** Local date of activity (DATE type, no timezone) */
+  activity_date: string;
+  /** Number of exercises completed on this date */
+  exercises_completed: number;
+  /** Number of lessons completed on this date */
+  lessons_completed: number;
+  /** Total stars earned on this date */
+  stars_earned: number;
+  /** Record creation timestamp */
+  created_at: string;
+  /** Last update timestamp */
+  updated_at: string;
+}
+
+/**
+ * Learning Days Summary View
+ * Aggregated statistics for learning activity
+ * 
+ * @example
+ * const summary: DbLearningDaysSummary = {
+ *   user_id: '123e4567-e89b-12d3-a456-426614174000',
+ *   username: 'emma2019',
+ *   display_name: 'Emma',
+ *   grade_level: 3,
+ *   total_learning_days: 42,
+ *   last_activity_date: '2026-02-25',
+ *   days_last_week: 5,
+ *   days_last_month: 18,
+ *   total_exercises: 150,
+ *   total_lessons: 30,
+ *   total_stars: 75,
+ *   avg_exercises_per_day: 3.57
+ * }
+ */
+export interface DbLearningDaysSummary {
+  /** User UUID */
+  user_id: string;
+  /** Username */
+  username: string;
+  /** Display name */
+  display_name: string;
+  /** Grade level */
+  grade_level: Grade;
+  /** Total unique learning days */
+  total_learning_days: number;
+  /** Most recent activity date */
+  last_activity_date: string | null;
+  /** Days active in last 7 days */
+  days_last_week: number;
+  /** Days active in last 30 days */
+  days_last_month: number;
+  /** Total exercises completed all-time */
+  total_exercises: number;
+  /** Total lessons completed all-time */
+  total_lessons: number;
+  /** Total stars earned all-time */
+  total_stars: number;
+  /** Average exercises per active day */
+  avg_exercises_per_day: number;
+}
+
+/**
+ * Activity Statistics Function Return Type
+ * Returned by get_activity_stats() database function
+ */
+export interface DbActivityStats {
+  /** Total unique learning days all-time */
+  total_days: number;
+  /** Days active in last 30 days (or specified period) */
+  days_last_30: number;
+  /** Total exercises completed all-time */
+  total_exercises: number;
+  /** Total lessons completed all-time */
+  total_lessons: number;
+  /** Total stars earned all-time */
+  total_stars: number;
+  /** Average exercises per active day */
+  avg_exercises_per_day: number;
+  /** Date with most activity */
+  most_active_date: string | null;
+  /** Longest gap between activity days */
+  longest_gap_days: number;
+}
+
+// ============================================================================
+// SKILLS MASTERY SYSTEM (Issue #36)
+// ============================================================================
+
+/**
+ * Skill categories aligned with Danish mathematics curriculum
+ */
+export type SkillCategory = 
+  | 'counting' 
+  | 'addition' 
+  | 'subtraction' 
+  | 'multiplication' 
+  | 'division' 
+  | 'fractions' 
+  | 'geometry' 
+  | 'word_problems';
+
+/**
+ * Mastery level progression
+ * learning: 1-4 correct attempts
+ * practicing: 5-9 correct attempts
+ * mastered: 10+ correct attempts
+ */
+export type MasteryLevel = 'learning' | 'practicing' | 'mastered';
+
+/**
+ * Skill mastery event types
+ */
+export type SkillEventType = 'level_up' | 'mastered' | 'attempted';
+
+/**
+ * Database table: skills
+ * Master table of all trackable math skills across all grades
+ * 
+ * @example
+ * const skill: DbSkill = {
+ *   id: 1,
+ *   skill_key: 'addition_within_10',
+ *   name_da: 'Addition inden for 10',
+ *   name_en: 'Addition within 10',
+ *   category: 'addition',
+ *   grade_level: 1,
+ *   icon_emoji: '➕',
+ *   description_da: 'Lægge tal sammen inden for 10',
+ *   description_en: 'Add numbers within 10',
+ *   order_index: 1,
+ *   is_active: true,
+ *   created_at: '2026-02-25T00:00:00Z'
+ * }
+ */
+export interface DbSkill {
+  /** Auto-incrementing primary key */
+  id: number;
+  /** Unique URL-safe identifier (lowercase, underscores) */
+  skill_key: string;
+  /** Danish name of the skill */
+  name_da: string;
+  /** English name of the skill */
+  name_en: string;
+  /** Skill category aligned with curriculum */
+  category: SkillCategory;
+  /** Recommended grade level (1-6) */
+  grade_level: number;
+  /** Emoji icon for visual representation */
+  icon_emoji: string | null;
+  /** Detailed description in Danish */
+  description_da: string | null;
+  /** Detailed description in English */
+  description_en: string | null;
+  /** Display order within category */
+  order_index: number;
+  /** Whether skill is currently active */
+  is_active: boolean;
+  /** Record creation timestamp */
+  created_at: string;
+}
+
+/**
+ * Database table: user_skills
+ * Tracks each user's mastery progress for individual skills
+ * 
+ * @example
+ * const userSkill: DbUserSkill = {
+ *   id: '123e4567-e89b-12d3-a456-426614174000',
+ *   user_id: 'abc12345-e89b-12d3-a456-426614174000',
+ *   skill_id: 1,
+ *   mastery_level: 'practicing',
+ *   correct_attempts: 7,
+ *   total_attempts: 10,
+ *   first_practiced_at: '2026-02-20T10:00:00Z',
+ *   mastered_at: null,
+ *   last_practiced_at: '2026-02-25T14:30:00Z',
+ *   created_at: '2026-02-20T10:00:00Z',
+ *   updated_at: '2026-02-25T14:30:00Z'
+ * }
+ */
+export interface DbUserSkill {
+  /** UUID primary key */
+  id: string;
+  /** Foreign key to auth.users */
+  user_id: string;
+  /** Foreign key to skills table */
+  skill_id: number;
+  /** Current mastery level: learning (1-4), practicing (5-9), mastered (10+) */
+  mastery_level: MasteryLevel;
+  /** Count of correct exercise attempts for this skill */
+  correct_attempts: number;
+  /** Total exercise attempts (correct + incorrect) */
+  total_attempts: number;
+  /** When skill was first practiced */
+  first_practiced_at: string | null;
+  /** When skill reached "mastered" status */
+  mastered_at: string | null;
+  /** Most recent practice timestamp */
+  last_practiced_at: string | null;
+  /** Record creation timestamp */
+  created_at: string;
+  /** Last update timestamp */
+  updated_at: string;
+}
+
+/**
+ * Database table: skill_mastery_events
+ * Event log for skill progression analytics and history
+ * 
+ * @example
+ * const event: DbSkillMasteryEvent = {
+ *   id: '123e4567-e89b-12d3-a456-426614174000',
+ *   user_id: 'abc12345-e89b-12d3-a456-426614174000',
+ *   skill_id: 1,
+ *   event_type: 'level_up',
+ *   from_level: 'learning',
+ *   to_level: 'practicing',
+ *   correct_attempts_at_event: 5,
+ *   created_at: '2026-02-25T14:30:00Z'
+ * }
+ */
+export interface DbSkillMasteryEvent {
+  /** UUID primary key */
+  id: string;
+  /** Foreign key to auth.users */
+  user_id: string;
+  /** Foreign key to skills table */
+  skill_id: number;
+  /** Type of event: level_up, mastered, or attempted */
+  event_type: SkillEventType;
+  /** Previous mastery level (null for first attempt) */
+  from_level: MasteryLevel | null;
+  /** New mastery level */
+  to_level: MasteryLevel | null;
+  /** Correct attempts count when event occurred */
+  correct_attempts_at_event: number | null;
+  /** Event timestamp */
+  created_at: string;
+}
+
+/**
+ * Database table: exercise_skills_mapping
+ * Maps exercises to the skills they practice
+ * 
+ * @example
+ * const mapping: DbExerciseSkillMapping = {
+ *   id: 1,
+ *   exercise_id: 5,
+ *   skill_id: 1,
+ *   is_primary: true
+ * }
+ */
+export interface DbExerciseSkillMapping {
+  /** Auto-incrementing primary key */
+  id: number;
+  /** Foreign key to exercises table */
+  exercise_id: number;
+  /** Foreign key to skills table */
+  skill_id: number;
+  /** Whether this is the primary skill (vs. secondary/reinforcement) */
+  is_primary: boolean;
+}
+
+/**
+ * View: user_skills_overview
+ * Combines user_skills with skills data for easy dashboard display
+ * 
+ * @example
+ * const overview: DbUserSkillOverview = {
+ *   id: '123e4567-e89b-12d3-a456-426614174000',
+ *   user_id: 'abc12345-e89b-12d3-a456-426614174000',
+ *   skill_id: 1,
+ *   skill_key: 'addition_within_10',
+ *   name_da: 'Addition inden for 10',
+ *   name_en: 'Addition within 10',
+ *   category: 'addition',
+ *   grade_level: 1,
+ *   icon_emoji: '➕',
+ *   description_da: 'Lægge tal sammen inden for 10',
+ *   description_en: 'Add numbers within 10',
+ *   mastery_level: 'practicing',
+ *   correct_attempts: 7,
+ *   total_attempts: 10,
+ *   accuracy_percentage: 70.0,
+ *   first_practiced_at: '2026-02-20T10:00:00Z',
+ *   mastered_at: null,
+ *   last_practiced_at: '2026-02-25T14:30:00Z',
+ *   updated_at: '2026-02-25T14:30:00Z'
+ * }
+ */
+export interface DbUserSkillOverview {
+  /** User skill record ID */
+  id: string;
+  /** User UUID */
+  user_id: string;
+  /** Skill ID */
+  skill_id: number;
+  /** Unique skill identifier */
+  skill_key: string;
+  /** Danish skill name */
+  name_da: string;
+  /** English skill name */
+  name_en: string;
+  /** Skill category */
+  category: SkillCategory;
+  /** Recommended grade level */
+  grade_level: number;
+  /** Emoji icon */
+  icon_emoji: string | null;
+  /** Danish description */
+  description_da: string | null;
+  /** English description */
+  description_en: string | null;
+  /** Current mastery level */
+  mastery_level: MasteryLevel;
+  /** Correct attempts count */
+  correct_attempts: number;
+  /** Total attempts count */
+  total_attempts: number;
+  /** Accuracy percentage (0-100) */
+  accuracy_percentage: number;
+  /** First practice timestamp */
+  first_practiced_at: string | null;
+  /** Mastered timestamp */
+  mastered_at: string | null;
+  /** Last practice timestamp */
+  last_practiced_at: string | null;
+  /** Last update timestamp */
+  updated_at: string;
+}
+
+/**
+ * Function return type: get_user_skills_summary()
+ * Returns count of skills by mastery level
+ * 
+ * @example
+ * const summary: DbSkillsSummary = {
+ *   mastery_level: 'mastered',
+ *   skill_count: 12
+ * }
+ */
+export interface DbSkillsSummary {
+  /** Mastery level */
+  mastery_level: MasteryLevel;
+  /** Number of skills at this level */
+  skill_count: number;
+}
+
+/**
+ * Function return type: get_skills_for_exercise()
+ * Returns skills associated with an exercise
+ * 
+ * @example
+ * const exerciseSkill: DbExerciseSkillInfo = {
+ *   skill_id: 1,
+ *   skill_key: 'addition_within_10',
+ *   name_da: 'Addition inden for 10',
+ *   name_en: 'Addition within 10',
+ *   is_primary: true
+ * }
+ */
+export interface DbExerciseSkillInfo {
+  /** Skill ID */
+  skill_id: number;
+  /** Skill key */
+  skill_key: string;
+  /** Danish name */
+  name_da: string;
+  /** English name */
+  name_en: string;
+  /** Whether primary skill for this exercise */
+  is_primary: boolean;
+}
+
+/**
+ * Function return type: get_recommended_practice_skills()
+ * Returns skills in "practicing" state for recommended practice
+ * 
+ * @example
+ * const recommendedSkill: DbRecommendedSkill = {
+ *   skill_id: 1,
+ *   skill_key: 'addition_within_10',
+ *   name_da: 'Addition inden for 10',
+ *   name_en: 'Addition within 10',
+ *   category: 'addition',
+ *   correct_attempts: 7,
+ *   total_attempts: 10,
+ *   last_practiced_at: '2026-02-20T10:00:00Z'
+ * }
+ */
+export interface DbRecommendedSkill {
+  /** Skill ID */
+  skill_id: number;
+  /** Skill key */
+  skill_key: string;
+  /** Danish name */
+  name_da: string;
+  /** English name */
+  name_en: string;
+  /** Skill category */
+  category: SkillCategory;
+  /** Correct attempts */
+  correct_attempts: number;
+  /** Total attempts */
+  total_attempts: number;
+  /** Last practiced timestamp */
+  last_practiced_at: string | null;
+}
+
+/**
+ * Function return type: get_user_mastery_progress()
+ * Get detailed progression by category
+ * 
+ * @example
+ * const progress: DbMasteryProgress = {
+ *   category: 'addition',
+ *   total_skills: 5,
+ *   learning_count: 1,
+ *   practicing_count: 2,
+ *   mastered_count: 2,
+ *   completion_percentage: 40.0
+ * }
+ */
+export interface DbMasteryProgress {
+  /** Skill category */
+  category: SkillCategory;
+  /** Total skills in category */
+  total_skills: number;
+  /** Skills in learning state */
+  learning_count: number;
+  /** Skills in practicing state */
+  practicing_count: number;
+  /** Skills mastered */
+  mastered_count: number;
+  /** Percentage mastered */
+  completion_percentage: number;
+}
+
+// ============================================================================
+// ACHIEVEMENTS SYSTEM
+// ============================================================================
 
 /**
  * Database table: achievements
@@ -371,4 +898,34 @@ export function isExerciseType(value: unknown): value is ExerciseType {
     value === 'number_input' ||
     value === 'visual'
   );
+}
+
+/**
+ * Type guard to check if a value is a valid SkillCategory
+ */
+export function isSkillCategory(value: unknown): value is SkillCategory {
+  return (
+    value === 'counting' ||
+    value === 'addition' ||
+    value === 'subtraction' ||
+    value === 'multiplication' ||
+    value === 'division' ||
+    value === 'fractions' ||
+    value === 'geometry' ||
+    value === 'word_problems'
+  );
+}
+
+/**
+ * Type guard to check if a value is a valid MasteryLevel
+ */
+export function isMasteryLevel(value: unknown): value is MasteryLevel {
+  return value === 'learning' || value === 'practicing' || value === 'mastered';
+}
+
+/**
+ * Type guard to check if a value is a valid SkillEventType
+ */
+export function isSkillEventType(value: unknown): value is SkillEventType {
+  return value === 'level_up' || value === 'mastered' || value === 'attempted';
 }

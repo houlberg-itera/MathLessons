@@ -12,12 +12,15 @@ import { useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
 import { useExerciseSession } from '@/contexts/ExerciseContext';
 import { useExerciseProgress } from '@/hooks/useExerciseProgress';
+import { useAuth } from '@/hooks/useAuth';
+import { recordDailyActivity } from '@/services/learningDays';
 import { ExerciseProgressBar } from './ExerciseProgressBar';
 import { ExerciseQuestionCard } from './ExerciseQuestionCard';
 import { FeedbackOverlay } from './FeedbackOverlay';
 import { HintCard } from './HintCard';
 import { CompletionScreen } from './CompletionScreen';
 import { ExitConfirmationModal } from './ExitConfirmationModal';
+import { ExplanationPanel } from './ExplanationPanel';
 import { MultipleChoiceExercise } from './types/MultipleChoiceExercise';
 import { FillInBlankExercise } from './types/FillInBlankExercise';
 import { NumberInputExercise } from './types/NumberInputExercise';
@@ -57,11 +60,15 @@ import {
   getCorrectFeedback,
   getIncorrectFeedback,
   getCompletionEncouragement,
+  getExplanationForGrade,
+  hasExplanation,
+  recordExplanationView,
 } from '@/lib/exercise-utils';
 import { cn } from '@/lib/utils';
 
 export function ExerciseSessionContainer() {
   const router = useRouter();
+  const { user } = useAuth();
   const {
     state,
     currentExercise,
@@ -84,16 +91,25 @@ export function ExerciseSessionContainer() {
   const [localAnswer, setLocalAnswer] = useState<any>(null);
   const [progressSaved, setProgressSaved] = useState(false);
   const savingInProgress = useRef(false);
+  
+  // Explanation panel state (Issue #34)
+  const [isExplanationOpen, setIsExplanationOpen] = useState(false);
+  const [sessionId] = useState(() => crypto.randomUUID()); // Generate session ID once
+  
+  // Skill tracking state (Issue #36)
+  const trackedExercises = useRef(new Set<number>()); // Track which exercises we've already recorded skills for
 
   // Reset localAnswer when exercise changes
   useEffect(() => {
     setLocalAnswer(null);
+    setIsExplanationOpen(false); // Close explanation when moving to next exercise
   }, [state.currentExerciseIndex]);
 
   // Reset localAnswer when retrying (status becomes awaiting_answer)
   useEffect(() => {
     if (state.status === 'awaiting_answer') {
       setLocalAnswer(null);
+      setIsExplanationOpen(false); // Close explanation when retrying
     }
   }, [state.status]);
 
@@ -124,6 +140,29 @@ export function ExerciseSessionContainer() {
             attempts: state.answers,
           });
 
+          // Record daily activity for learning days (Issue #35)
+          if (user?.id) {
+            try {
+              // Get Supabase client from the context (if available in hooks)
+              // For now, we'll import createBrowserClient
+              const { createBrowserClient } = await import('@supabase/ssr');
+              const supabase = createBrowserClient(
+                process.env.NEXT_PUBLIC_SUPABASE_URL!,
+                process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+              );
+              
+              await recordDailyActivity(supabase, user.id, {
+                exercises: state.exercises.length,
+                lessons: 1,
+                stars: stars,
+              });
+              console.log('[ExerciseSession] Daily activity recorded');
+            } catch (activityError) {
+              console.error('[ExerciseSession] Failed to record daily activity:', activityError);
+              // Don't block completion if activity recording fails
+            }
+          }
+
           console.log('[ExerciseSession] Progress saved successfully');
           setProgressSaved(true);
         } catch (error) {
@@ -136,6 +175,70 @@ export function ExerciseSessionContainer() {
       saveData();
     }
   }, [state.status, progressSaved]);
+
+  // Track skill progress after exercise feedback (Issue #36)
+  useEffect(() => {
+    const trackSkillProgress = async () => {
+      if (!user || !currentExercise) return;
+      
+      // Only track once per exercise in this session
+      const exerciseKey = currentExercise.id;
+      if (trackedExercises.current.has(exerciseKey)) return;
+
+      // Only track when feedback is shown (correct or incorrect)
+      const isFeedbackShown = 
+        state.status === 'showing_feedback_correct' || 
+        state.status === 'showing_feedback_incorrect';
+      
+      if (!isFeedbackShown) return;
+
+      const isCorrect = state.status === 'showing_feedback_correct';
+
+      try {
+        // Mark as tracked immediately to prevent duplicate calls
+        trackedExercises.current.add(exerciseKey);
+
+        const { createBrowserClient } = await import('@supabase/ssr');
+        const { getSkillsForExercise, recordSkillAttempt } = await import('@/services/skillsMastery');
+        
+        const supabase = createBrowserClient(
+          process.env.NEXT_PUBLIC_SUPABASE_URL!,
+          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+        );
+
+        // Get skills associated with this exercise
+        const skills = await getSkillsForExercise(supabase, currentExercise.id);
+        
+        if (skills.length === 0) {
+          console.log('[SkillTracking] No skills found for exercise', currentExercise.id);
+          return;
+        }
+
+        // Record attempt for each skill
+        const skillResults = await Promise.all(
+          skills.map(skill => 
+            recordSkillAttempt(supabase, user.id, skill.id, isCorrect)
+          )
+        );
+
+        console.log('[SkillTracking] Recorded attempts for', skills.length, 'skills');
+        
+        // Check if any skill was newly mastered (for potential celebration)
+        const newlyMastered = skillResults.filter(result => result.mastered);
+        if (newlyMastered.length > 0) {
+          console.log('[SkillTracking] Newly mastered', newlyMastered.length, 'skills! 🎉');
+          // Future: trigger SkillCelebration component here
+        }
+      } catch (error) {
+        console.error('[SkillTracking] Failed to track skills:', error);
+        // Remove from tracked set to allow retry
+        trackedExercises.current.delete(exerciseKey);
+        // Don't block UX on skill tracking failure
+      }
+    };
+
+    trackSkillProgress();
+  }, [state.status, currentExercise, user]);
 
   // Handle exit
   const handleExitClick = () => {
@@ -158,6 +261,26 @@ export function ExerciseSessionContainer() {
 
   const handleRetryLesson = () => {
     router.push(`/lesson/${state.lesson.id}`);
+  };
+
+  // Handle explanation view tracking (Issue #34)
+  const handleExplanationView = async () => {
+    if (!user || !currentExercise) return;
+    
+    try {
+      await recordExplanationView(
+        user.id,
+        currentExercise.id,
+        sessionId
+      );
+    } catch (error) {
+      console.error('[ExerciseSession] Failed to track explanation view:', error);
+      // Don't block UI on analytics failure
+    }
+  };
+
+  const handleExplanationDismiss = () => {
+    setIsExplanationOpen(false);
   };
 
   // Render completion screen
@@ -610,6 +733,23 @@ export function ExerciseSessionContainer() {
             </button>
           )}
         </div>
+
+        {/* Explanation Panel (Issue #34 - "Hvorfor?" Feature) */}
+        {/* Only show after correct feedback, when explanation exists */}
+        {state.status === 'showing_feedback_correct' &&
+          currentExercise &&
+          hasExplanation(currentExercise) && (
+            <ExplanationPanel
+              explanationText={getExplanationForGrade(currentExercise, state.lesson.grade_level) || ''}
+              visualUrl={currentExercise.explanation_visual_url}
+              exerciseId={currentExercise.id}
+              exerciseType={currentExercise.type}
+              grade={state.lesson.grade_level}
+              isOpen={isExplanationOpen}
+              onExplanationView={handleExplanationView}
+              onDismiss={handleExplanationDismiss}
+            />
+          )}
       </div>
 
       {/* Feedback Overlay */}

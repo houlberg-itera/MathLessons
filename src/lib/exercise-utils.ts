@@ -399,3 +399,102 @@ export function isPerfectScore(
     totalHints === 0
   );
 }
+
+// ============================================================================
+// EXPLANATION SUPPORT ("Hvorfor?" Feature - Issue #34)
+// ============================================================================
+
+import type { DbExercise, ExplanationGradeAdaptive } from '@/types/database.types';
+
+/**
+ * Get age-appropriate explanation text for an exercise
+ * Uses grade-adaptive explanations if available, falls back to default
+ * 
+ * @param exercise - The exercise with explanation data
+ * @param grade - Student's current grade level (1-6)
+ * @returns Age-appropriate explanation text or null if no explanation exists
+ */
+export function getExplanationForGrade(
+  exercise: DbExercise,
+  grade: 1 | 2 | 3 | 4 | 5 | 6
+): string | null {
+  // Check if exercise has any explanation
+  if (!exercise.explanation_text && !exercise.explanation_grade_adaptive) {
+    return null;
+  }
+
+  // Try to get age-adaptive explanation first
+  if (exercise.explanation_grade_adaptive) {
+    const adaptive = exercise.explanation_grade_adaptive as ExplanationGradeAdaptive;
+    
+    // Map grade to adaptive category
+    if (grade <= 2 && adaptive.grades_1_2) {
+      return adaptive.grades_1_2;
+    }
+    if (grade >= 3 && grade <= 4 && adaptive.grades_3_4) {
+      return adaptive.grades_3_4;
+    }
+    if (grade >= 5 && adaptive.grades_5_6) {
+      return adaptive.grades_5_6;
+    }
+  }
+
+  // Fall back to default explanation text
+  return exercise.explanation_text || null;
+}
+
+/**
+ * Record that a student viewed an explanation (for analytics)
+ * Calls Supabase to track explanation views
+ * 
+ * @param userId - The authenticated user ID
+ * @param exerciseId - The exercise ID
+ * @param sessionId - The current lesson session ID (UUID)
+ * @param timeSpentSeconds - Optional: how long they viewed the explanation
+ * @returns Promise that resolves when tracking is complete
+ */
+export async function recordExplanationView(
+  userId: string,
+  exerciseId: number,
+  sessionId: string,
+  timeSpentSeconds?: number
+): Promise<void> {
+  try {
+    // Import supabase only when needed to avoid issues in test environments
+    const { supabase } = await import('./supabase');
+    
+    const { error } = await supabase
+      .from('explanation_views')
+      .insert({
+        user_id: userId,
+        exercise_id: exerciseId,
+        session_id: sessionId,
+        time_spent_seconds: timeSpentSeconds || null,
+        viewed_at: new Date().toISOString(),
+      });
+
+    if (error) {
+      console.error('[ExplanationTracking] Failed to record view:', error);
+      // Don't throw - analytics failures shouldn't block UI
+    } else {
+      console.log('[ExplanationTracking] View recorded:', {
+        userId,
+        exerciseId,
+        sessionId,
+      });
+    }
+  } catch (error) {
+    console.error('[ExplanationTracking] Unexpected error:', error);
+    // Don't throw - analytics failures shouldn't block UI
+  }
+}
+
+/**
+ * Check if an exercise has an explanation available
+ * 
+ * @param exercise - The exercise to check
+ * @returns true if explanation exists
+ */
+export function hasExplanation(exercise: DbExercise): boolean {
+  return !!(exercise.explanation_text || exercise.explanation_grade_adaptive);
+}

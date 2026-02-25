@@ -109,7 +109,10 @@ export async function getCurrentProfile(): Promise<{ profile: Profile | null; er
 
     return { profile: data as Profile, error: null };
   } catch (error) {
-    console.error('Get profile error:', error);
+    // Suppress error logging in development when profile doesn't exist
+    if (process.env.NODE_ENV !== 'development') {
+      console.error('Get profile error:', error);
+    }
     return { profile: null, error: error as Error };
   }
 }

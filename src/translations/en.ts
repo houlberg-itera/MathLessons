@@ -96,6 +96,13 @@ const en = {
     dayStreak: 'Day Streak',
     averageScore: 'Average Score',
     
+    // Learning Days (Issue #35)
+    learningDays: 'Learning Days',
+    learningDaysLabel: 'days you have learned',
+    learningDaysSingular: 'learning day',
+    learningDaysPlural: 'learning days',
+    learningDaysTooltip: 'The total number of days you have learned something new',
+    
     // Progress
     progress: 'Progress',
     completionRate: 'Completion Rate',
@@ -310,6 +317,56 @@ const en = {
     unauthorized: 'Unauthorized',
     forbidden: 'Forbidden',
     accessDenied: 'Access denied',
+  },
+
+  // Skills Mastery System (Issue #36)
+  skills: {
+    // General
+    skill: 'Skill',
+    skills: 'Skills',
+    skillsMastered: 'Skills Mastered',
+    skillsMasteredLabel: 'skills you know',
+    skillsLearning: 'Learning',
+    skillsPracticing: 'Practicing',
+    skillsMasteredLevel: 'Mastered',
+    
+    // Overview
+    skillsOverviewTitle: 'Your Skills',
+    skillsOverviewSubtitle: 'See what you\'ve learned and what you\'re practicing',
+    
+    // Celebration
+    skillsMasteredCelebration: 'You mastered a new skill!',
+    keepLearning: 'Keep up the great work! 🎉',
+    
+    // Empty states
+    skillsEmptyState: 'Start practicing to unlock skills!',
+    skillsEmptyStateDescription: 'Skills will appear here when you solve exercises',
+    noSkillsForFilter: 'No skills here yet',
+    tryDifferentFilter: 'Try a different filter',
+    
+    // Progress
+    progress: 'Progress',
+    attempts: 'Attempts',
+    
+    // Filters
+    filterAll: 'All',
+    
+    // Mastery levels
+    learning: 'Learning 🌱',
+    practicing: 'Practicing 🔄',
+    mastered: 'Mastered ⭐',
+    
+    // Categories
+    skillCategories: {
+      counting: 'Counting',
+      addition: 'Addition',
+      subtraction: 'Subtraction',
+      multiplication: 'Multiplication',
+      division: 'Division',
+      fractions: 'Fractions',
+      geometry: 'Geometry',
+      word_problems: 'Word Problems',
+    },
   },
 
   // Date and time formatting

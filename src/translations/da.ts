@@ -97,6 +97,13 @@ const da = {
     dayStreak: 'Dagens stribe',
     averageScore: 'Gennemsnitlig score',
     
+    // Learning Days (Issue #35)
+    learningDays: 'Læringsdage',
+    learningDaysLabel: 'dage hvor du har lært',
+    learningDaysSingular: 'læringsdag',
+    learningDaysPlural: 'læringsdage',
+    learningDaysTooltip: 'Det samlede antal dage hvor du har lært noget nyt',
+    
     // Progress
     progress: 'Fremgang',
     completionRate: 'Fuldførelsesrate',
@@ -517,6 +524,13 @@ const da = {
     correctNumber: 'Rigtigt! Svaret er {answer}!',
     celebration: '🎉',
     
+    // Explanation Panel ("Hvorfor?" Feature - Issue #34)
+    whyButton: 'Hvorfor?',
+    explanationHeading: 'Sådan er det fordi...',
+    explanationClose: 'Luk forklaring',
+    explanationVisualAlt: 'Forklaringsillustration',
+    explanationUnderstood: 'Forstået! 👍',
+    
     // Errors
     errorLoading: 'Kunne ikke indlæse øvelse',
     errorSubmitting: 'Kunne ikke indsende svar',
@@ -577,6 +591,56 @@ const da = {
     owl: 'Ugle',
     penguin: 'Pingvin',
     dolphin: 'Delfin',
+  },
+
+  // Skills Mastery System (Issue #36)
+  skills: {
+    // General
+    skill: 'Færdighed',
+    skills: 'Færdigheder',
+    skillsMastered: 'Mestrede færdigheder',
+    skillsMasteredLabel: 'færdigheder du kan',
+    skillsLearning: 'Lærer',
+    skillsPracticing: 'Øver',
+    skillsMasteredLevel: 'Mestret',
+    
+    // Overview
+    skillsOverviewTitle: 'Dine færdigheder',
+    skillsOverviewSubtitle: 'Se hvad du har lært og hvad du øver på',
+    
+    // Celebration
+    skillsMasteredCelebration: 'Du mestrede en ny færdighed!',
+    keepLearning: 'Fortsæt det gode arbejde! 🎉',
+    
+    // Empty states
+    skillsEmptyState: 'Begynd at øve for at låse op for færdigheder!',
+    skillsEmptyStateDescription: 'Færdigheder vises her, når du løser øvelser',
+    noSkillsForFilter: 'Ingen færdigheder her endnu',
+    tryDifferentFilter: 'Prøv et andet filter',
+    
+    // Progress
+    progress: 'Fremgang',
+    attempts: 'Forsøg',
+    
+    // Filters
+    filterAll: 'Alle',
+    
+    // Mastery levels
+    learning: 'Lærer 🌱',
+    practicing: 'Øver 🔄',
+    mastered: 'Mestret ⭐',
+    
+    // Categories
+    skillCategories: {
+      counting: 'Tælling',
+      addition: 'Addition',
+      subtraction: 'Subtraktion',
+      multiplication: 'Multiplikation',
+      division: 'Division',
+      fractions: 'Brøker',
+      geometry: 'Geometri',
+      word_problems: 'Tekstopgaver',
+    },
   },
 
   // Profile Selection

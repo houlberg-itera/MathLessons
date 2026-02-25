@@ -6,12 +6,13 @@ import { cookies } from 'next/headers';
 import WelcomeHeader from '@/components/dashboard/WelcomeHeader';
 import QuickStats from '@/components/dashboard/QuickStats';
 import LessonGrid from '@/components/dashboard/LessonGrid';
+import SkillsOverview from '@/components/dashboard/SkillsOverview';
 
 // Mock data for user progress - TODO: Replace with Supabase queries
 const mockUserData = {
   name: 'Emma',
-  points: 1234,
-  streak: 7,
+  skillsMastered: 0, // Will be fetched from database (Issue #36)
+  learningDays: 7, // Replaced streak with learning days (Issue #35)
   lessonsCompleted: 2,
   badgesEarned: 3,
 };
@@ -20,13 +21,15 @@ const mockUserData = {
  * Grade 1 Dashboard Page (Server Component) - Nordic Design
  * 
  * Features:
- * - Personalized welcome header with points and streak
+ * - Personalized welcome header with skills mastered and learning days
+ * - Skills overview section showing progress by category
  * - Quick stats showing progress overview
  * - Lesson grid with progress tracking
  * - Nordic design system (muted colors, minimal design)
  * - Full Danish language support
  * 
  * Design: Based on NORDIC_COMPONENT_SPECS.md
+ * Updated for Issue #36: Skills Mastery System
  */
 export default async function Grade1Page() {
   const cookieStore = await cookies();
@@ -91,20 +94,23 @@ export default async function Grade1Page() {
 
       {/* Main Dashboard Content */}
       <div className="max-w-6xl mx-auto px-8 md:px-12 py-12 md:py-16">
-        {/* Welcome Header with name, points, and streak */}
+        {/* Welcome Header with name, skills mastered, and learning days */}
         <WelcomeHeader
           name={mockUserData.name}
-          points={mockUserData.points}
-          streak={mockUserData.streak}
+          skillsMastered={mockUserData.skillsMastered}
+          learningDays={mockUserData.learningDays}
           gradeLevel={1}
         />
 
         {/* Quick Stats: Lessons completed, points, badges */}
         <QuickStats
           lessonsCompleted={mockUserData.lessonsCompleted}
-          totalPoints={mockUserData.points}
+          totalPoints={0}
           badgesEarned={mockUserData.badgesEarned}
         />
+
+        {/* Skills Overview - Shows user's skills grouped by category (Issue #36) */}
+        <SkillsOverview />
 
         {/* Lesson Grid */}
         <LessonGrid
