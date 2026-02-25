@@ -1,6 +1,23 @@
 'use client';
 
-import { Star, Lock } from 'lucide-react';
+import { 
+  Star, 
+  Lock, 
+  Hash, 
+  Plus, 
+  Minus, 
+  Shapes, 
+  BookOpen,
+  X,
+  Divide,
+  Grid3x3,
+  ArrowLeftRight,
+  Ruler,
+  BarChart3,
+  Calculator,
+  Percent,
+  PieChart
+} from 'lucide-react';
 import Link from 'next/link';
 import type { Lesson } from '@/types';
 import { useTranslation } from '@/i18n/hooks';
@@ -27,28 +44,48 @@ export default function LessonCard({
 }: LessonCardProps) {
   const t = useTranslation('lessons');
   
-  // Emoji mapping by topic (Danish)
-  const topicEmojis: Record<string, string> = {
-    'Tælling': '🔢',
-    'Addition': '➕',
-    'Subtraktion': '➖',
-    'Former': '🔷',
-    'Tal': '🎯',
-    'Mønstre': '🎨',
+  // Topic icon mapping (using Lucide icons)
+  const topicIcons: Record<string, typeof Hash> = {
+    'Tælling': Hash,
+    'Addition': Plus,
+    'Subtraktion': Minus,
+    'Former': Shapes,
+    'Multiplikation': X,
+    'Division': Divide,
+    'Tal': Hash,
+    'Mønstre': Grid3x3,
+    'Sammenligning': ArrowLeftRight,
+    'Måling': Ruler,
+    'Statistik': BarChart3,
+    'Decimaler': Calculator,
+    'Procenter': Percent,
+    'Dataanalyse': PieChart,
   };
 
-  // Topic color mapping (for top accent bar)
-  const topicColors: Record<string, string> = {
-    'Tælling': 'bg-grade1Nordic-blue',
-    'Addition': 'bg-grade1Nordic-green',
-    'Subtraktion': 'bg-grade1Nordic-coral',
-    'Former': 'bg-grade1Nordic-sand',
-    'Tal': 'bg-grade1Nordic-blue',
-    'Mønstre': 'bg-grade1Nordic-green',
+  // Topic color mapping (for icon background and accent bar)
+  const topicColors: Record<string, { bg: string; icon: string; accent: string }> = {
+    'Tælling': { bg: 'bg-grade1Nordic-blue/20', icon: 'text-grade1Nordic-blue', accent: 'bg-grade1Nordic-blue' },
+    'Addition': { bg: 'bg-grade1Nordic-green/20', icon: 'text-grade1Nordic-green', accent: 'bg-grade1Nordic-green' },
+    'Subtraktion': { bg: 'bg-grade1Nordic-coral/20', icon: 'text-grade1Nordic-coral', accent: 'bg-grade1Nordic-coral' },
+    'Former': { bg: 'bg-grade1Nordic-green/20', icon: 'text-grade1Nordic-green', accent: 'bg-grade1Nordic-green' },
+    'Multiplikation': { bg: 'bg-grade1Nordic-blue/20', icon: 'text-grade1Nordic-blue', accent: 'bg-grade1Nordic-blue' },
+    'Division': { bg: 'bg-grade1Nordic-coral/20', icon: 'text-grade1Nordic-coral', accent: 'bg-grade1Nordic-coral' },
+    'Tal': { bg: 'bg-grade1Nordic-blue/20', icon: 'text-grade1Nordic-blue', accent: 'bg-grade1Nordic-blue' },
+    'Mønstre': { bg: 'bg-grade1Nordic-sand/20', icon: 'text-grade1Nordic-sand', accent: 'bg-grade1Nordic-sand' },
+    'Sammenligning': { bg: 'bg-grade1Nordic-blue/20', icon: 'text-grade1Nordic-blue', accent: 'bg-grade1Nordic-blue' },
+    'Måling': { bg: 'bg-grade1Nordic-green/20', icon: 'text-grade1Nordic-green', accent: 'bg-grade1Nordic-green' },
+    'Statistik': { bg: 'bg-grade1Nordic-blue/20', icon: 'text-grade1Nordic-blue', accent: 'bg-grade1Nordic-blue' },
+    'Decimaler': { bg: 'bg-grade1Nordic-coral/20', icon: 'text-grade1Nordic-coral', accent: 'bg-grade1Nordic-coral' },
+    'Procenter': { bg: 'bg-grade1Nordic-blue/20', icon: 'text-grade1Nordic-blue', accent: 'bg-grade1Nordic-blue' },
+    'Dataanalyse': { bg: 'bg-grade1Nordic-blue/20', icon: 'text-grade1Nordic-blue', accent: 'bg-grade1Nordic-blue' },
   };
 
-  const emoji = topicEmojis[lesson.topic] || '📚';
-  const topicColor = topicColors[lesson.topic] || 'bg-grade1Nordic-blue';
+  const TopicIcon = topicIcons[lesson.topic] || BookOpen;
+  const colors = topicColors[lesson.topic] || { 
+    bg: 'bg-grade1Nordic-blue/20', 
+    icon: 'text-grade1Nordic-blue', 
+    accent: 'bg-grade1Nordic-blue' 
+  };
 
   // Card content
   const cardContent = (
@@ -62,15 +99,15 @@ export default function LessonCard({
       } h-full flex flex-col`}>
         
         {/* Top Accent Bar */}
-        <div className={`h-1 ${topicColor}`} />
+        <div className={`h-1 ${colors.accent}`} />
         
         {/* Card Content */}
         <div className="p-8 md:p-10 flex flex-col flex-grow">
           
           {/* Icon/Illustration Area */}
           <div className="mb-6 flex items-center justify-between">
-            <div className="w-16 h-16 rounded-2xl bg-grade1Nordic-sand/20 flex items-center justify-center text-4xl">
-              {emoji}
+            <div className={`w-12 h-12 rounded-xl ${colors.bg} flex items-center justify-center`}>
+              <TopicIcon className={`w-6 h-6 ${colors.icon}`} strokeWidth={1.5} aria-hidden="true" />
             </div>
             
             {/* Lock Indicator */}
@@ -150,10 +187,11 @@ export default function LessonCard({
           ) : (
             <button 
               disabled 
-              className="w-full py-4 px-6 rounded-2xl bg-grade1Nordic-mist text-grade1Nordic-stone font-medium text-lg cursor-not-allowed"
+              className="w-full py-4 px-6 rounded-2xl bg-grade1Nordic-mist text-grade1Nordic-stone font-medium text-lg cursor-not-allowed flex items-center justify-center gap-2"
               aria-label={`${lesson.title} er låst`}
             >
-              🔒 {t('locked')}
+              <Lock className="w-5 h-5" aria-hidden="true" />
+              {t('locked')}
             </button>
           )}
           
