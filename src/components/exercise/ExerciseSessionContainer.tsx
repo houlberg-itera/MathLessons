@@ -157,7 +157,7 @@ export function ExerciseSessionContainer() {
   };
 
   const handleRetryLesson = () => {
-    router.refresh();
+    router.push(`/lesson/${state.lesson.id}`);
   };
 
   // Render completion screen
